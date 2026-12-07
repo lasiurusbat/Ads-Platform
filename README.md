@@ -51,3 +51,16 @@ A minimal python application for use while learning all about
 * Production Debugging
 
 For Course Content Visit : [https://sbcode.net/iac/](https://sbcode.net/iac/)
+
+## Deploys (GitHub Actions with OIDC)
+
+`.github/workflows/deploy.yml` deploys every push to `main` to ECS. It holds no AWS keys: it
+assumes the role `ads-platform-github-deploy` (`terraform/aws/github-oidc.tf`) through GitHub
+OIDC. The role trusts only pushes to `main` of this repository, by its immutable owner and
+repository IDs, and may only push to the `ads-platform` ECR repository and update this service.
+
+1. `terraform apply` in `terraform/aws` (set `create_github_oidc_provider=false` if the account
+   already has a GitHub OIDC provider).
+2. Set the repository variable `AWS_DEPLOY_ROLE_ARN` to the `github_deploy_role_arn` output.
+
+Without that variable the deploy job is skipped, so pushes do not fail while the stack is down.
